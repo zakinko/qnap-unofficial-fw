@@ -32,7 +32,7 @@ You need QTS 5.2 on the NAS, 3 GB of free space and a backup.
    "Check now", then "Install".
 4. Restart the NAS when the page says so.
 
-After that the app looks once a day. It downloads and builds a new release by
+After that the app looks once an hour. It downloads and builds a new release by
 itself, and leaves a note in the system log; installing it and restarting stay
 buttons.
 

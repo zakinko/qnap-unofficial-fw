@@ -25,6 +25,7 @@ QPKG = "UnofficialFW"
 FORMAT = 1
 DEFAULTS = {"repo": "zakinko/qnap-unofficial-fw", "channel": "release", "auto": True}
 API = "https://api.github.com/repos/"
+APP_REPO = DEFAULTS["repo"]	# the app comes from here, whatever repo is set
 RE_REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}\Z")
 RE_TOKEN = re.compile(r"[A-Za-z0-9_]{20,255}\Z")
 RE_SHA = re.compile(r"[0-9a-f]{64}\Z")
@@ -113,6 +114,9 @@ def curl(url, out, github, accept=None, limit=0, resume=False):
         if accept:
             cfg.append('header = "Accept: %s"' % accept)
         try:
+            # the token is for the repository that is set, not for APP_REPO
+            if not url.startswith(API + config()["repo"] + "/"):
+                raise IOError
             with open(TOKEN) as f:
                 # oauth2-bearer is not sent on to another host at a redirect
                 cfg.append('oauth2-bearer = "%s"' % f.read().strip())
@@ -166,22 +170,21 @@ def manifest_ok(m):
             0 < int(o["size"]) < 4 * 1024 ** 3 and all(RE_WORD.match(w) for w in words))
 
 
-def check():
-    """Find the newest release of the channel and keep it in STATE."""
-    c = config()
+def newest(repo, channel):
+    """The manifest of the newest release of the channel, or None."""
     tmp = os.path.join(DATA, "releases.json")
-    curl(API + c["repo"] + "/releases?per_page=30", tmp, True,
+    curl(API + repo + "/releases?per_page=30", tmp, True,
          "application/vnd.github+json", 4 << 20)
     found = None
     # GitHub sorts by the date of the commit; the newest is the last published
     releases = [r for r in load(tmp, []) if not r["draft"]]
     for r in sorted(releases, key=lambda r: r["published_at"], reverse=True):
-        if r["prerelease"] and c["channel"] != "beta":
+        if r["prerelease"] and channel != "beta":
             continue
         assets = dict((a["name"], a) for a in r["assets"])
         if "manifest.json" not in assets:
             continue
-        curl(API + "%s/releases/assets/%d" % (c["repo"], int(assets["manifest.json"]["id"])),
+        curl(API + "%s/releases/assets/%d" % (repo, int(assets["manifest.json"]["id"])),
              tmp, True, "application/octet-stream", 1 << 16)
         m = load(tmp, {})
         try:
@@ -193,11 +196,23 @@ def check():
             if QPKG + ".qpkg" not in assets:
                 raise Error("%s has no app" % r["tag_name"][:40])
             m["app"]["id"] = int(assets[QPKG + ".qpkg"]["id"])
+            m["app"]["repo"] = repo
         m["prerelease"] = bool(r["prerelease"])
         m["notes"] = (r["body"] or "")[:4000]
         found = m
         break
     os.unlink(tmp)
+    return found
+
+
+def check():
+    """Find the newest release of the channel and keep it in STATE."""
+    c = config()
+    found = newest(c["repo"], c["channel"])
+    if found and c["repo"] != APP_REPO:
+        common = newest(APP_REPO, c["channel"])
+        if common and common.get("app"):
+            found["app"] = common["app"]
     s = load(STATE, {})
     if (s.get("found") or {}).get("version") != (found or {}).get("version"):
         s = {}
@@ -244,11 +259,12 @@ def update_app(m, again):
     if os.environ.get("UFW_AGAIN"):
         raise Error("the app did not change to %s" % a["version"])
     say("app")
-    fetch(API + "%s/releases/assets/%d" % (config()["repo"], a["id"]), q, a["sha256"],
+    fetch(API + "%s/releases/assets/%d" % (a["repo"], a["id"]), q, a["sha256"],
           a["size"], True, "application/octet-stream")
     if subprocess.call(["/bin/sh", q]) not in (0, 10):
         raise Error("installing the app failed")
     os.unlink(q)
+    drop_image()		# the old app built it
     if app_version() != a["version"]:
         raise Error("the app did not change to %s" % a["version"])
     os.environ["UFW_AGAIN"] = "1"
@@ -306,10 +322,12 @@ def install():
 
 
 def auto():
-    """Once a day from cron.  Never writes the boot disk, never reboots."""
+    """Once an hour from cron.  Never writes the boot disk, never reboots."""
     if not config()["auto"]:
         return
     m = check()
+    if m and m.get("app") and app_version() != m["app"]["version"]:
+        update_app(m, "auto")
     if not m or suits() or installed().get("version") == m["version"]:
         return
     if load(STATE, {}).get("ready") == m["version"] and os.path.exists(IMAGE):
