@@ -1,0 +1,13 @@
+# QNAP の file と鍵は入れない
+*.img
+*.zip
+*.tgz
+*.tar
+*.bz
+*.lzma
+initrd*
+bzImage*
+*.key
+*.pem
+*.crt
+work/
