@@ -173,8 +173,10 @@ def check():
     curl(API + c["repo"] + "/releases?per_page=30", tmp, True,
          "application/vnd.github+json", 4 << 20)
     found = None
-    for r in load(tmp, []):
-        if r["draft"] or (r["prerelease"] and c["channel"] != "beta"):
+    # GitHub sorts by the date of the commit; the newest is the last published
+    releases = [r for r in load(tmp, []) if not r["draft"]]
+    for r in sorted(releases, key=lambda r: r["published_at"], reverse=True):
+        if r["prerelease"] and c["channel"] != "beta":
             continue
         assets = dict((a["name"], a) for a in r["assets"])
         if "manifest.json" not in assets:
