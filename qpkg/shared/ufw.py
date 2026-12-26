@@ -30,7 +30,7 @@ RE_TOKEN = re.compile(r"[A-Za-z0-9_]{20,255}\Z")
 RE_SHA = re.compile(r"[0-9a-f]{64}\Z")
 RE_URL = re.compile(r"https://([a-z0-9-]+\.)*qnap\.com(\.tw)?/[A-Za-z0-9._/%-]+\.zip\Z")
 RE_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,40}\Z")
-RE_VER = re.compile(r"[0-9][0-9A-Za-z.-]{0,40}\Z")
+RE_VER = re.compile(r"h?[0-9][0-9A-Za-z.-]{0,40}\Z")
 NEED = 3 * 1024 ** 3	# zip, unpacked image, the new image
 
 lock_fd = -1
