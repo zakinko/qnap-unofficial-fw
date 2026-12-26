@@ -26,6 +26,9 @@ start)
 	ln -sfn "$ROOT/ui" $LINK
 	M=$(($(cat /sys/class/net/*/address | cksum | cut -d' ' -f1) % 60))
 	cron "$M 5 * * * $PY $ROOT/ufw.py auto >> $ROOT/data/log 2>&1"
+	for f in "$ROOT"/overlay/*.sh; do
+		[ -f "$f" ] && sh "$f" >> "$ROOT/data/log" 2>&1
+	done
 	(sleep 300; sh "$ROOT/sync.sh" >> "$ROOT/data/log" 2>&1) < /dev/null > /dev/null 2>&1 &
 	;;
 stop)
