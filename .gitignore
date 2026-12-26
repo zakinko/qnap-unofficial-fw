@@ -11,3 +11,9 @@ bzImage*
 *.pem
 *.crt
 work/
+*.qpkg
+build/
+.qdk/
+__pycache__/
+*.pyc
+data/

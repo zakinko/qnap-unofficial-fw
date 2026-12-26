@@ -1,0 +1,15 @@
+{
+ "official": {
+  "url": "https://download.qnap.com/Storage/TS-X53D/TS-X53D_20261202-6.1.0.3696.zip",
+  "sha256": "7684f614bfa300f966c6968170ea99fac4e2d161465e591df451013c228858fc",
+  "size": 221596604
+ },
+ "recipe": {
+  "base_model": "TS-X53D", "model": "TS-X53B",
+  "base_platform": "X86_GEMINILAKE", "platform": "X86_APOLLOLAKE",
+  "drop": []
+ },
+ "runs_on": ["TS-X53B", "TS-X53D"],
+ "names": ["TS-253B", "TS-453B", "TS-653B", "TS-253Be", "TS-453Be"],
+ "tested": ["TS-453Be"]
+}

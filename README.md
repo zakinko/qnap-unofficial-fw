@@ -1,44 +1,69 @@
-# QNAP の非公式ファームウェア
+# Unofficial firmware for QNAP NAS
 
-QNAP が新しい QTS の対象から外した機種で、新しい QTS を動かすための道具。
-QNAP の公式の物ではない。手作業で書く道具だけで、配れる形にはまだなっていない。
+[日本語](README.ja.md)
 
-## 対象
+Runs a newer QTS on models that QNAP has left out of it. This is not a QNAP
+product, and QNAP will not support a NAS that runs it.
 
-| 順 | 機種 | 状態 (2026-12-26) |
-|---|---|---|
-| 1 | TS-x53B / x53Be (Apollo Lake) | QTS 6.1 Public Beta 2 の対象の一覧に無いが、TS-x53D 用を元に TS-453Be で起動した |
-| 2 | TS-459 Pro II などの 64bit の Atom | CPU の命令とメモリで動くかが未確認 |
+The app looks for a release here, downloads the official firmware of a similar
+model from QNAP, checks QNAP's signature on it, adds what your model needs, and
+installs the result, all on the NAS. No file of QNAP is in this repository or
+in its releases.
 
-32bit の Atom と ARMv5 の機種は、今の QTS を動かす見込みが無いので対象にしない。
+## Models
 
-## 決まり
+| Model | State |
+|---|---|
+| TS-453Be | QTS 6.1.0.3696 (Public Beta 2) runs, installed and rebooted several times |
+| TS-253B, TS-453B, TS-653B, TS-253Be | same generation, not tested |
+| TS-453BT3 | not offered: its Thunderbolt parts are not handled |
 
-- 元にするのは QTS 6 系。今はベータなので、作り込むのは正式版と QNAP のソース公開の後。
-  それまでは動くかどうかの確認だけをする。
-- QNAP の file (img、kernel、rootfs など) はここに置かない。置くのは差分と道具だけで、
-  使う人が公式の img を取ってきて組み立てる。再配布の許可が出たら見直す。
-- QNAP のライセンスの判定を外す変更は入れない。
-- 署名の鍵はここに置かない。
-- オープンソースの部品 (Samba など) は QPKG にして、ソースと一緒に release に置く案。
+QTS 6.1 is itself a beta. Do not put it on a NAS that holds your only copy of
+anything.
 
-## tools/
+## Installing
 
-TS-453Be に QTS 6.1.0.3696 (Public Beta 2) を入れた物。NAS の上で走らせる。
-変えたのは initrd に重ねる機種の設定と、platform.conf の CPU 名だけ。
+You need QTS 5.2 on the NAS, 3 GB of free space and a backup.
 
-- `mkovl.py` — 重ねる cpio を作る (Mac などの python3 で)
-- `assemble.sh` — 公式の TS-X53D の img と合わせて、書く file を作る
-- `write-p3.sh` — 起動用の区画の p3 に書き、次の起動を p3 にする
-- `write-p2.sh` — p3 で動いた後、同じ中身を p2 に写す
+1. Download `UnofficialFW.qpkg` from the releases.
+2. Install it in App Center with "Install Manually". It carries no QNAP
+   signature, so App Center has to be told to allow such an app.
+3. Open "Unofficial Firmware", choose whether you want beta releases, and press
+   "Check now", then "Install".
+4. Restart the NAS when the page says so.
 
-起動用の区画は二つあり、起動のたびに入れ替わる。先に p3 だけに書けば、
-起動しなくても電源の入れ直しで元の QTS に戻る。動いたら p2 にも写す。
-**先に eMMC の全部の区画を別の機械に控えること。**
+After that the app looks once a day. It downloads and builds a new release by
+itself, and leaves a note in the system log; installing it and restarting stay
+buttons.
 
-QuTS hero h6.0.3.3696 を TS-253Be に入れたときの写し。QTS 6.1 では使っていない。
+## If it does not start
 
-- `fwpatch.sh` — 更新の script が、自分の鍵の署名も通すようにする
-- `imgpatch.sh` — 起動用の区画の片方だけに書けるようにする
-- `mkimg.sh` — 更新用の img を組む。path と機種名は TS-X53E のまま
-- `mksign.sh` — 手元の鍵で img に署名する
+The boot disk has two copies of the firmware, and the NAS starts them in turn.
+An update writes only the copy that is not running. If the new one does not
+come up, switch the NAS off and on again, and the old one starts.
+
+Five minutes after a good start the new firmware is copied over the old one,
+which is kept in the app's `data/previous`. To go back to it, run
+`sh sync.sh restore` as root in the app's directory and restart.
+
+## What is changed
+
+- The settings of the board (fan, disk slots, LEDs) and the drawings of the
+  model, taken from the QTS 5.2 that your NAS runs.
+- The model name and the CPU name in two configuration files.
+- Three firmware files of the Intel GPU, from linux-firmware on kernel.org.
+- The signature check also accepts a key that is made on your NAS and never
+  leaves it. QNAP's own check stays.
+- The updater writes one boot slot instead of both, and does not touch the
+  firmware of other chips.
+
+## Another repository
+
+The app can follow another repository, a private one too: put its name and a
+fine-grained access token that may only read the contents of that repository in
+the app's settings. A release needs `manifest.json`, which
+`mkmanifest.py` makes from a file like `releases/current.json`.
+
+## Licence
+
+The code here is under the 2-clause BSD licence. QTS is QNAP's.

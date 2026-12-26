@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Unofficial Firmware</title>
+<style>
+body { font: 14px/1.6 sans-serif; margin: 0; padding: 24px; color: #222; background: #fff }
+h1 { font-size: 18px; margin: 0 0 12px }
+section { border: 1px solid #ddd; border-radius: 6px; padding: 14px 16px; margin: 0 0 14px }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0 }
+dt { color: #666 } dd { margin: 0; overflow-wrap: anywhere }
+button { font: inherit; padding: 5px 16px; margin: 10px 8px 0 0 }
+input[type=text], input[type=password] { font: inherit; width: 320px; max-width: 100% }
+label { display: block; margin: 6px 0 }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 8px 0 0 }
+progress { width: 100% }
+.warn { color: #a40000 }
+[hidden] { display: none !important }
+</style>
+</head>
+<body>
+<h1 data-t="title"></h1>
+<p id="error" class="warn" hidden></p>
+<section>
+<dl>
+<dt data-t="model"></dt><dd id="model"></dd>
+<dt data-t="running"></dt><dd id="running"></dd>
+<dt data-t="latest"></dt><dd id="latest"></dd>
+</dl>
+<pre id="notes"></pre>
+<p id="untested" class="warn" data-t="untested" hidden></p>
+<div id="job" hidden><p id="step"></p><progress id="bar"></progress></div>
+<button id="check" data-t="check"></button>
+<button id="install" data-t="install" hidden></button>
+<button id="reboot" data-t="reboot" hidden></button>
+</section>
+<section>
+<label><span data-t="repo"></span><br><input type="text" id="repo" maxlength="140"></label>
+<label><input type="radio" name="ch" value="release"> <span data-t="release"></span></label>
+<label><input type="radio" name="ch" value="beta"> <span data-t="beta"></span></label>
+<label><input type="checkbox" id="auto"> <span data-t="auto"></span></label>
+<label><span data-t="token"></span><br><input type="password" id="token" maxlength="255" autocomplete="off"></label>
+<button id="save" data-t="save"></button>
+</section>
+<script src="ui.js"></script>
+</body>
+</html>

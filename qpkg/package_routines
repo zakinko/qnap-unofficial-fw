@@ -1,0 +1,10 @@
+# The package keeps the owner the files had where it was built.  Everything
+# here runs as root, so nobody else may own it.
+pkg_post_install(){
+	/bin/chown -R admin:administrators "$SYS_QPKG_DIR"
+	/bin/chmod -R go-w "$SYS_QPKG_DIR"
+}
+
+pkg_post_remove(){
+	/bin/rm -f /home/httpd/cgi-bin/qpkg/UnofficialFW
+}

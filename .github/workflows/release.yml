@@ -1,0 +1,42 @@
+name: release
+# A tag vX.Y.Z or vX.Y.Z-betaN makes the package and the manifest and puts
+# them on a release.  No file of QNAP is in there.
+on:
+  push:
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: qnap-dev/QDK
+          ref: v2.5.4
+          path: .qdk
+      - name: package
+        run: |
+          (cd .qdk && sudo ./InstallToUbuntu.sh install > /dev/null)
+          sed -i "s/^QPKG_VER=.*/QPKG_VER=\"$(cat qpkg/shared/VERSION)\"/" qpkg/qpkg.cfg
+          cd qpkg && sudo /usr/share/QDK/bin/qbuild --build-dir "$PWD/../build"
+          sudo chown -R "$(id -u)" ../build
+      - name: manifest
+        run: |
+          mv build/*.qpkg UnofficialFW.qpkg
+          python3 mkmanifest.py releases/current.json UnofficialFW.qpkg "${GITHUB_REF_NAME#v}" > manifest.json
+          cat manifest.json
+      - name: release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case $GITHUB_REF_NAME in *-*) pre=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" UnofficialFW.qpkg manifest.json \
+              --verify-tag --title "$GITHUB_REF_NAME" --notes-file releases/notes.md $pre
