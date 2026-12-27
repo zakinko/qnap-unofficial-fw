@@ -31,6 +31,8 @@ You need QTS 5.2 on the NAS, 3 GB of free space and a backup.
 3. Open "Unofficial Firmware", choose whether you want beta releases, and press
    "Check now", then "Install".
 4. Restart the NAS when the page says so.
+5. Enable the app again in App Center. QTS disables apps without a QNAP
+   signature at the first start after every firmware update.
 
 After that the app looks once an hour. It downloads and builds a new release by
 itself, and leaves a note in the system log; installing it and restarting stay
@@ -50,9 +52,9 @@ The boot disk has two copies of the firmware, and the NAS starts them in turn.
 An update writes only the copy that is not running. If the new one does not
 come up, switch the NAS off and on again, and the old one starts.
 
-Five minutes after a good start the new firmware is copied over the old one,
-which is kept in the app's `data/previous`. To go back to it, run
-`sh sync.sh restore` as root in the app's directory and restart.
+Five minutes after a start with the app enabled, the new firmware is copied
+over the old one, which is kept in the app's `data/previous`. To go back to it,
+run `sh sync.sh restore` as root in the app's directory and restart.
 
 ## What is changed
 
