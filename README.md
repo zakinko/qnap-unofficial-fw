@@ -51,6 +51,8 @@ which is kept in the app's `data/previous`. To go back to it, run
 - The settings of the board (fan, disk slots, LEDs) and the drawings of the
   model, taken from the QTS 5.2 that your NAS runs.
 - The model name and the CPU name in two configuration files.
+- The speaker is unmuted at boot; the kernel of the later models has no driver
+  for the pin that does it on this CPU.
 - Three firmware files of the Intel GPU, from linux-firmware on kernel.org.
 - The signature check also accepts a key that is made on your NAS and never
   leaves it. QNAP's own check stays.

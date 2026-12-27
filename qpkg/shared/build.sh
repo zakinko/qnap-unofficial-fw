@@ -65,6 +65,19 @@ V=etc/init.d/cs_fw_verify.sh
 sh "$HERE/patch_verify.sh" "$W/i/$V" "$W/o/$V"
 cp "$DATA/key/cert.pem" "$W/o/etc/unofficial-fw.pem"
 { echo "version=${UFW_RELEASE:-$(cat "$HERE/VERSION")}"; echo "base=$(basename "$IMG")"; } > "$W/o/etc/unofficial-fw.build"
+# The kernels made for later models have no GPIO driver for Apollo Lake, so
+# x53S_pins.ko cannot release the speaker mute.  An app starts too late for the
+# voice at the end of the boot (S98).
+if [ "$P" = X86_APOLLOLAKE ]; then
+	mkdir -p "$W/o/etc/rcS.d" "$W/o/sbin"
+	cp "$HERE/speaker-unmute" "$W/o/sbin/"
+	cat > "$W/o/etc/rcS.d/S52speaker" <<-'X'
+	#!/bin/sh
+	[ "$1" = start ] || exit 0
+	[ -e /sys/bus/platform/devices/INT3452:00/driver ] || /sbin/speaker-unmute on
+	X
+	chmod 755 "$W/o/sbin/speaker-unmute" "$W/o/etc/rcS.d/S52speaker"
+fi
 "$PY" "$HERE/mkcpio.py" "$W/o" "$W/ovl.lzma"
 rm -rf "$W/i"
 

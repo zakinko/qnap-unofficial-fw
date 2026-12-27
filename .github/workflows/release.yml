@@ -25,6 +25,8 @@ jobs:
         run: |
           (cd .qdk && sudo ./InstallToUbuntu.sh install > /dev/null)
           sed -i "s/^QPKG_VER=.*/QPKG_VER=\"$(cat qpkg/shared/VERSION)\"/" qpkg/qpkg.cfg
+          gcc -O2 -static -Wall -Wextra -Werror -o qpkg/shared/speaker-unmute src/speaker-unmute.c
+          strip qpkg/shared/speaker-unmute
           cd qpkg && sudo /usr/share/QDK/bin/qbuild --build-dir "$PWD/../build"
           sudo chown -R "$(id -u)" ../build
       - name: manifest
