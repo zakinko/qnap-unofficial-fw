@@ -18,6 +18,8 @@ in its releases.
 | TS-253B, TS-453B, TS-653B, TS-253Be | same generation, not tested |
 | TS-453BT3 | not offered: its Thunderbolt parts are not handled |
 
+What is inside each QNAP NAS, old ones included: [list of models](docs/models/README.md).
+
 QTS 6.1 is itself a beta. Do not put it on a NAS that holds your only copy of
 anything.
 
