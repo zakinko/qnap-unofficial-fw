@@ -46,6 +46,12 @@ the NAS from Intel (17 KB for the Celeron J3455), checks it, and puts it in
 front of the initrd, where Linux loads it at the start of every boot. The BIOS
 is not touched. The page shows the revision that is running.
 
+For AMD a release can name the file of a CPU family in linux-firmware, for
+example `amd-fam17h` for `microcode_amd_fam17h.bin` (22 KB). None of the models
+above has an AMD CPU, so this was only tried in QEMU: Linux finds the file and
+picks the right revision for an EPYC of family 17h. AMD does not publish the
+microcode of every CPU; the Ryzen Embedded V1500B is not in there.
+
 ## If it does not start
 
 The boot disk has two copies of the firmware, and the NAS starts them in turn.

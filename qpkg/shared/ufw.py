@@ -34,6 +34,9 @@ RE_CPU = re.compile(r"[0-9a-f]{2}-[0-9a-f]{2}-[0-9a-f]{2}\Z")
 RE_UCODE = re.compile(r"https://raw\.githubusercontent\.com/intel/"
                       r"Intel-Linux-Processor-Microcode-Data-Files/"
                       r"microcode-[0-9]{8}[a-z]?/intel-ucode/([0-9a-f-]{8})\Z")
+RE_UCODE_AMD = re.compile(r"https://git\.kernel\.org/pub/scm/linux/kernel/git/firmware/"
+                          r"linux-firmware\.git/plain/amd-ucode/"
+                          r"microcode_amd_(fam[0-9a-f]{2}h)\.bin\?h=[0-9]{8}\Z")
 RE_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,40}\Z")
 RE_VER = re.compile(r"h?[0-9][0-9A-Za-z.-]{0,40}\Z")
 NEED = 3 * 1024 ** 3	# zip, unpacked image, the new image
@@ -168,6 +171,11 @@ def manifest_ok(m):
                   0 < int(a["size"]) < 64 * 1024 ** 2):
         return False
     for cpu, c in m.get("microcode", {}).items():
+        u = RE_UCODE_AMD.match(c["url"])
+        if u:			# one file for the family, so it has no revision
+            if cpu != "amd-" + u.group(1) or not RE_SHA.match(c["sha256"]):
+                return False
+            continue
         u = RE_UCODE.match(c["url"])
         if not (RE_CPU.match(cpu) and u and u.group(1) == cpu and
                 RE_SHA.match(c["sha256"]) and 0 < int(c["revision"], 16) < 1 << 32):
@@ -244,16 +252,20 @@ def suits():
 
 
 def cpu():
-    """The CPU as Intel names its microcode files, and the revision it runs."""
+    """The microcode file of the CPU, as the release names it, and the revision
+    that runs.  Intel has a file for each CPU, AMD one for each family."""
     d = {}
     with open("/proc/cpuinfo") as f:
         for l in f:
             k, _, v = l.partition(":")
             d.setdefault(k.strip(), v.strip())
-    if d.get("vendor_id") != "GenuineIntel":
-        return None, None
-    return ("%02x-%02x-%02x" % tuple(int(d[k]) for k in ("cpu family", "model", "stepping")),
-            int(d.get("microcode", "0"), 16))
+    revision = int(d.get("microcode", "0"), 16)
+    if d.get("vendor_id") == "GenuineIntel":
+        return ("%02x-%02x-%02x" % tuple(int(d[k]) for k in ("cpu family", "model", "stepping")),
+                revision)
+    if d.get("vendor_id") == "AuthenticAMD":
+        return "amd-fam%02xh" % int(d["cpu family"]), revision
+    return None, None
 
 
 def app_version():

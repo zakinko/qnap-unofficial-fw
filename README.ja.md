@@ -41,6 +41,12 @@ microcode が書いてあり、アプリは NAS の CPU の分だけ (Celeron J3
 取ってきて確かめ、initrd の先頭に付けます。Linux が起動のたびに最初に読み込みます。BIOS は
 書き換えません。動いているリビジョンは画面に出ます。
 
+AMD は、linux-firmware にある CPU の系列ごとのファイルをリリースに書けます。たとえば `amd-fam17h`
+なら `microcode_amd_fam17h.bin` (22 KB) です。上の機種に AMD のものは無いので、試したのは QEMU
+だけです。family 17h の EPYC で、Linux がファイルを見つけて正しいリビジョンを選ぶところまで
+確かめました。AMD は全部の CPU の microcode を公開しているわけではなく、Ryzen Embedded V1500B の分は
+入っていません。
+
 ## 起動しないとき
 
 起動ディスクにはファームウェアが二つ入っていて、NAS は交互に起動します。更新で書くのは、
