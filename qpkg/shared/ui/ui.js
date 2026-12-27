@@ -49,15 +49,14 @@ function call(body) {
 }
 
 function draw(s) {
-	var f = s.found, j = s.job, done = f && s.installed.version === f.version;
+	var f = s.found, j = s.job, done = f && s.current;
 	var working = s.busy && j && j.step !== "failed" && j.step !== "ready" && j.step !== "reboot";
 
 	state = s;
 	$("model").textContent = s.model;
 	$("running").textContent = s.qts + " (" + (s.installed.version || t.official) + ")";
-	var c = f && f.microcode && f.microcode[s.cpu];
 	$("microcode").textContent = !s.microcode ? "-" : "0x" + s.microcode.toString(16) +
-	    (c && parseInt(c.revision, 16) > s.microcode ? " \u2192 0x" + c.revision : "");
+	    (s.microcode_newest > s.microcode ? " \u2192 0x" + s.microcode_newest.toString(16) : "");
 	$("latest").textContent = !f ? t.none : f.version + (f.prerelease ? " beta" : "") +
 	    (done ? " (" + t.uptodate + ")" : s.ready === f.version ? " (" + t.ready + ")" : "");
 	$("notes").textContent = f ? f.notes : "";

@@ -2,8 +2,8 @@
 # collect.sh [ROOT]
 # Gather what build.sh adds, once per NAS: the board files of the B generation
 # from the running system (or an unpacked official TS-X53B firmware in ROOT),
-# the i915 firmware from kernel.org, the microcode of its CPU from Intel or
-# linux-firmware, and a signing key that never leaves here.
+# the i915 firmware from kernel.org, the microcode of its CPU, and a signing
+# key that never leaves here.
 set -e
 R=${1:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -45,17 +45,12 @@ b4036e7698130c7a59637e543f6c614495c7076666104a2079d011f0923455f5 bxt_dmc_ver1_07
 7be275f5dc7595923fb2f671d72a1a6b2cf9c2c6f703fbf90f6520c273dfd1bf bxt_guc_70.1.1.bin
 d68cae0933f5314781e67ac195e5db660fa6350c4030dbee094a724e84d5a9a1 bxt_huc_2.0.0.bin
 X
-# The microcode of the CPU in this NAS, when the release has one for it.
-t=$D/ucode/kernel/x86/microcode/GenuineIntel.bin
-case $UFW_UCODE_URL in */amd-ucode/*) t=${t%/*}/AuthenticAMD.bin ;; esac
-if [ -n "$UFW_UCODE_URL" ]; then
-	[ -e "$t" ] || rm -rf "$D/ucode"	# the disks may come from another NAS
-	mkdir -p "${t%/*}"
-	s="$UFW_UCODE_SHA256  $t"
-	echo "$s" | sha256sum -c - > /dev/null 2>&1 || curl -sSfL -m 60 -o "$t" "$UFW_UCODE_URL"
-	echo "$s" | sha256sum -c - > /dev/null 2>&1 || { rm -f "$t"; echo "collect.sh: bad microcode" >&2; exit 1; }
-else
-	rm -rf "$D/ucode"
+# The microcode of the CPU in this NAS, when there is one for it.
+rm -rf "$D/ucode" "$D/ucode.img"
+if [ -n "$UFW_UCODE_LIST" ]; then
+	rc=0
+	sh "$HERE/ucode.sh" -l "$UFW_UCODE_LIST" "$D/ucode.img" || rc=$?
+	case $rc in 0|3) ;; *) exit 1 ;; esac
 fi
 find "$D/board" -type d -exec chmod 755 {} \;
 find "$D/board" -type f -exec chmod 644 {} \;

@@ -21,12 +21,18 @@ jobs:
           repository: qnap-dev/QDK
           ref: v2.5.4
           path: .qdk
+      - uses: actions/checkout@v4
+        with:
+          repository: zakinko/qnap-cpu-microcode
+          ref: 73009628d672955e2e1bc62c52005276c158c144
+          path: .ucode
       - name: package
         run: |
           (cd .qdk && sudo ./InstallToUbuntu.sh install > /dev/null)
           sed -i "s/^QPKG_VER=.*/QPKG_VER=\"$(cat qpkg/shared/VERSION)\"/" qpkg/qpkg.cfg
           gcc -O2 -static -Wall -Wextra -Werror -o qpkg/shared/speaker-unmute src/speaker-unmute.c
           strip qpkg/shared/speaker-unmute
+          cp .ucode/ucode.sh qpkg/shared/
           cd qpkg && sudo /usr/share/QDK/bin/qbuild --build-dir "$PWD/../build"
           sudo chown -R "$(id -u)" ../build
       - name: manifest

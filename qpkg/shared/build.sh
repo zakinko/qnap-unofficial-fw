@@ -90,10 +90,9 @@ n=$(stat -c %s "$W/n/initrd.boot"); p=$(((4 - n % 4) % 4))
 [ $p = 0 ] || dd if=/dev/zero bs=1 count=$p 2>/dev/null >> "$W/n/initrd.boot"
 cat "$W/ovl.lzma" >> "$W/n/initrd.boot"
 # The kernel looks for microcode at the very start, in an uncompressed cpio.
-if ls "$DATA"/ucode/kernel/x86/microcode/*.bin > /dev/null 2>&1; then
-	"$PY" "$HERE/mkcpio.py" "$DATA/ucode" "$W/ucode.cpio" raw
-	cat "$W/n/initrd.boot" >> "$W/ucode.cpio"
-	mv "$W/ucode.cpio" "$W/n/initrd.boot"
+if [ -s "$DATA/ucode.img" ]; then
+	cat "$DATA/ucode.img" "$W/n/initrd.boot" > "$W/ucode.new"
+	mv "$W/ucode.new" "$W/n/initrd.boot"
 fi
 sum "$W/n/initrd.boot" "$B"
 sign "$W/n/initrd.boot" "$W/n/initrd.boot.sign"

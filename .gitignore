@@ -18,3 +18,5 @@ __pycache__/
 *.pyc
 data/
 qpkg/shared/speaker-unmute
+qpkg/shared/ucode.sh
+.ucode/

@@ -40,17 +40,13 @@ buttons.
 
 ## CPU microcode
 
-The BIOS of these models carries old microcode and QTS brings none. A release
-names the microcode for each CPU; the app downloads the one file for the CPU of
-the NAS from Intel (17 KB for the Celeron J3455), checks it, and puts it in
-front of the initrd, where Linux loads it at the start of every boot. The BIOS
-is not touched. The page shows the revision that is running.
-
-For AMD a release can name the file of a CPU family in linux-firmware, for
-example `amd-fam17h` for `microcode_amd_fam17h.bin` (22 KB). None of the models
-above has an AMD CPU, so this was only tried in QEMU: Linux finds the file and
-picks the right revision for an EPYC of family 17h. AMD does not publish the
-microcode of every CPU; the Ryzen Embedded V1500B is not in there.
+The BIOS of these models carries old microcode and QTS brings none. The app
+takes the newest one for the CPU of the NAS from Intel or AMD (18 KB for the
+Celeron J3455) and puts it in front of the initrd, where Linux loads it at the
+start of every boot. The BIOS is not touched. The page shows the revision that is
+running, and the newest one when that is newer; the firmware can then be
+installed again to get it. The script and the list of CPUs are in
+[qnap-cpu-microcode](https://github.com/zakinko/qnap-cpu-microcode).
 
 ## If it does not start
 

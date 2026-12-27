@@ -36,16 +36,11 @@ QTS 5.2 が動いていること、空きが 3 GB あること、バックアッ
 
 ## CPU の microcode
 
-この世代の BIOS の microcode は古く、QTS には入っていません。リリースには CPU ごとの
-microcode が書いてあり、アプリは NAS の CPU の分だけ (Celeron J3455 なら 17 KB) を Intel から
-取ってきて確かめ、initrd の先頭に付けます。Linux が起動のたびに最初に読み込みます。BIOS は
-書き換えません。動いているリビジョンは画面に出ます。
-
-AMD は、linux-firmware にある CPU の系列ごとのファイルをリリースに書けます。たとえば `amd-fam17h`
-なら `microcode_amd_fam17h.bin` (22 KB) です。上の機種に AMD のものは無いので、試したのは QEMU
-だけです。family 17h の EPYC で、Linux がファイルを見つけて正しいリビジョンを選ぶところまで
-確かめました。AMD は全部の CPU の microcode を公開しているわけではなく、Ryzen Embedded V1500B の分は
-入っていません。
+この世代の BIOS の microcode は古く、QTS には入っていません。アプリは NAS の CPU の分の最新のもの
+(Celeron J3455 なら 18 KB) を Intel か AMD から取ってきて、initrd の先頭に付けます。Linux が起動のたびに
+最初に読み込みます。BIOS は書き換えません。画面には動いているリビジョンと、それより新しいものがあれば
+そのリビジョンが出ます。そのときは、ファームウェアをもう一度インストールすると入ります。スクリプトと CPU の
+一覧は [qnap-cpu-microcode](https://github.com/zakinko/qnap-cpu-microcode) にあります。
 
 ## 起動しないとき
 
