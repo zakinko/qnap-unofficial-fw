@@ -1,6 +1,6 @@
 "use strict";
 var T = {
-en: { title: "Unofficial firmware", model: "Model", running: "Running", latest: "Latest release",
+en: { title: "Unofficial firmware", model: "Model", running: "Running", microcode: "CPU microcode", latest: "Latest release",
   check: "Check now", install: "Install", reboot: "Restart now", repo: "GitHub repository",
   release: "Releases only", beta: "Also beta releases",
   auto: "Look once an hour, download and build a new release by itself (installing stays a button)",
@@ -15,7 +15,7 @@ en: { title: "Unofficial firmware", model: "Model", running: "Running", latest: 
   login: "Log in to the NAS as an administrator, then open this page again.",
   "not for this model": "This release is not for this model.", busy: "Another job is running.",
   "no release": "There is no release." },
-ja: { title: "非公式ファームウェア", model: "機種", running: "動作中", latest: "最新のリリース",
+ja: { title: "非公式ファームウェア", model: "機種", running: "動作中", microcode: "CPU の microcode", latest: "最新のリリース",
   check: "今すぐ確認", install: "インストール", reboot: "今すぐ再起動", repo: "GitHub のリポジトリ",
   release: "正式リリースだけ", beta: "ベータも使う",
   auto: "1 時間に 1 回確認し、新しいリリースを自動で取得して組み立てる (インストールはボタンで行う)",
@@ -55,6 +55,9 @@ function draw(s) {
 	state = s;
 	$("model").textContent = s.model;
 	$("running").textContent = s.qts + " (" + (s.installed.version || t.official) + ")";
+	var c = f && f.microcode && f.microcode[s.cpu];
+	$("microcode").textContent = !s.microcode ? "-" : "0x" + s.microcode.toString(16) +
+	    (c && parseInt(c.revision, 16) > s.microcode ? " \u2192 0x" + c.revision : "");
 	$("latest").textContent = !f ? t.none : f.version + (f.prerelease ? " beta" : "") +
 	    (done ? " (" + t.uptodate + ")" : s.ready === f.version ? " (" + t.ready + ")" : "");
 	$("notes").textContent = f ? f.notes : "";

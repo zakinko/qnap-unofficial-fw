@@ -9,6 +9,13 @@
   "base_platform": "X86_GEMINILAKE", "platform": "X86_APOLLOLAKE",
   "drop": []
  },
+ "microcode": {
+  "06-5c-09": {
+   "revision": "48",
+   "url": "https://raw.githubusercontent.com/intel/Intel-Linux-Processor-Microcode-Data-Files/microcode-20261110/intel-ucode/06-5c-09",
+   "sha256": "a7e990163be8b269384037f00f56cadd2604588b888c49e7b0b43baa38be0b21"
+  }
+ },
  "runs_on": ["TS-X53B", "TS-X53D"],
  "names": ["TS-253B", "TS-453B", "TS-653B", "TS-253Be", "TS-453Be"],
  "tested": ["TS-453Be"]

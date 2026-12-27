@@ -36,6 +36,14 @@ After that the app looks once an hour. It downloads and builds a new release by
 itself, and leaves a note in the system log; installing it and restarting stay
 buttons.
 
+## CPU microcode
+
+The BIOS of these models carries old microcode and QTS brings none. A release
+names the microcode for each CPU; the app downloads the one file for the CPU of
+the NAS from Intel (17 KB for the Celeron J3455), checks it, and puts it in
+front of the initrd, where Linux loads it at the start of every boot. The BIOS
+is not touched. The page shows the revision that is running.
+
 ## If it does not start
 
 The boot disk has two copies of the firmware, and the NAS starts them in turn.

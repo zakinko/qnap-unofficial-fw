@@ -1,4 +1,5 @@
-# mkcpio.py DIR OUT: make a newc cpio of DIR, compressed with lzma.
+# mkcpio.py DIR OUT [raw]: make a newc cpio of DIR, compressed with lzma
+# unless raw is given.
 # Runs with the python 2.7 of QTS as well as python 3; the cpio of QTS
 # (busybox) can not create archives.
 import os
@@ -32,6 +33,10 @@ def main():
             buf.append(entry(os.path.relpath(p, top), data, mode, ino))
             ino += 1
     buf.append(entry('TRAILER!!!', b'', 0, 0))
+    if sys.argv[3:] == ['raw']:
+        with open(out, 'wb') as f:
+            f.write(b''.join(buf))
+        return
     with open(out, 'wb') as f:
         p = subprocess.Popen(['lzma', '-9', '-c'], stdin=subprocess.PIPE,
                              stdout=f)

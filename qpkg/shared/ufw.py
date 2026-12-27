@@ -30,6 +30,10 @@ RE_REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}\Z")
 RE_TOKEN = re.compile(r"[A-Za-z0-9_]{20,255}\Z")
 RE_SHA = re.compile(r"[0-9a-f]{64}\Z")
 RE_URL = re.compile(r"https://([a-z0-9-]+\.)*qnap\.com(\.tw)?/[A-Za-z0-9._/%-]+\.zip\Z")
+RE_CPU = re.compile(r"[0-9a-f]{2}-[0-9a-f]{2}-[0-9a-f]{2}\Z")
+RE_UCODE = re.compile(r"https://raw\.githubusercontent\.com/intel/"
+                      r"Intel-Linux-Processor-Microcode-Data-Files/"
+                      r"microcode-[0-9]{8}[a-z]?/intel-ucode/([0-9a-f-]{8})\Z")
 RE_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,40}\Z")
 RE_VER = re.compile(r"h?[0-9][0-9A-Za-z.-]{0,40}\Z")
 NEED = 3 * 1024 ** 3	# zip, unpacked image, the new image
@@ -163,6 +167,11 @@ def manifest_ok(m):
     if a and not (RE_VER.match(a["version"]) and RE_SHA.match(a["sha256"]) and
                   0 < int(a["size"]) < 64 * 1024 ** 2):
         return False
+    for cpu, c in m.get("microcode", {}).items():
+        u = RE_UCODE.match(c["url"])
+        if not (RE_CPU.match(cpu) and u and u.group(1) == cpu and
+                RE_SHA.match(c["sha256"]) and 0 < int(c["revision"], 16) < 1 << 32):
+            return False
     words = [r[k] for k in ("base_model", "model", "base_platform", "platform")]
     words += r["drop"] + m["names"] + m["tested"] + m["runs_on"]
     return (m["format"] == FORMAT and RE_VER.match(m["version"]) and
@@ -234,6 +243,19 @@ def suits():
     return None
 
 
+def cpu():
+    """The CPU as Intel names its microcode files, and the revision it runs."""
+    d = {}
+    with open("/proc/cpuinfo") as f:
+        for l in f:
+            k, _, v = l.partition(":")
+            d.setdefault(k.strip(), v.strip())
+    if d.get("vendor_id") != "GenuineIntel":
+        return None, None
+    return ("%02x-%02x-%02x" % tuple(int(d[k]) for k in ("cpu family", "model", "stepping")),
+            int(d.get("microcode", "0"), 16))
+
+
 def app_version():
     with open(os.path.join(HERE, "VERSION")) as f:
         return f.read().strip()
@@ -294,6 +316,9 @@ def prepare(again):
                        "UFW_BASE_MODEL": str(r["base_model"]), "UFW_MODEL": str(r["model"]),
                        "UFW_BASE_PLATFORM": str(r["base_platform"]),
                        "UFW_PLATFORM": str(r["platform"]), "UFW_DROP": str(" ".join(r["drop"]))})
+    c = m.get("microcode", {}).get(cpu()[0])
+    os.environ.update({"UFW_UCODE_URL": str(c["url"]) if c else "",
+                       "UFW_UCODE_SHA256": str(c["sha256"]) if c else ""})
     try:
         say("download", size=o["size"], file=os.path.basename(z) + ".part")
         fetch(o["url"], z, o["sha256"], o["size"])
@@ -373,6 +398,7 @@ def busy():
 def status():
     s = load(STATE, {})
     c = config()
+    name, revision = cpu()
     job = s.get("job")
     if job and job.get("file") and job["step"] == "download":
         try:
@@ -383,6 +409,7 @@ def status():
             "why": suits() if s.get("found") else None, "repo": c["repo"],
             "channel": c["channel"], "auto": c["auto"],
             "ready": s.get("ready") if os.path.exists(IMAGE) else None, "token": os.path.exists(TOKEN), "app": app_version(),
+            "cpu": name, "microcode": revision,
             "model": display_name(), "installed": installed(),
             "qts": "%s.%s" % (getcfg("System", "Version"), getcfg("System", "Number"))}
 
