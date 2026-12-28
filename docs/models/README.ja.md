@@ -13,9 +13,7 @@ QNAP の公式の文書ではありません。機種ごとの表は英語です
 | [aarch64](aarch64.md) | 64-bit ARM | 32 |
 | [armv7](armv7.md) | 32-bit ARM, hard float | 35 |
 | [armv5](armv5.md) | older Marvell ARM | 43 |
-| [ppc](ppc.md) | 32-bit PowerPC | 2 |
-
-CPU が未確認の機種: TS-100
+| [ppc](ppc.md) | 32-bit PowerPC | 3 |
 
 同じファームウェアを使う兄弟機: [firmware.md](firmware.md)
 

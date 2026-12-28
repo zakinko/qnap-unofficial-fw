@@ -13,9 +13,7 @@ with, whether that CPU can be replaced, memory, the last firmware and the BIOS.
 | [aarch64](aarch64.md) | 64-bit ARM | 32 |
 | [armv7](armv7.md) | 32-bit ARM, hard float | 35 |
 | [armv5](armv5.md) | older Marvell ARM | 43 |
-| [ppc](ppc.md) | 32-bit PowerPC | 2 |
-
-The CPU is not known yet for: TS-100.
+| [ppc](ppc.md) | 32-bit PowerPC | 3 |
 
 Which models take the same firmware file: [firmware.md](firmware.md).
 
