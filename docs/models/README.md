@@ -19,6 +19,8 @@ The CPU is not known yet for: TS-100.
 
 Which models take the same firmware file: [firmware.md](firmware.md).
 
+The same hardware under other names (Fujitsu, ELECOM, I-O DATA, Alexon, Cisco, Christie): [oem.md](oem.md).
+
 `models.tsv` holds everything in one table; the pages are made from it.
 
 ## Columns
@@ -42,6 +44,7 @@ Which models take the same firmware file: [firmware.md](firmware.md).
   ended. The two do not go together: many models still get new firmware after
   their technical support has ended, and an old model can get a late fix after
   both dates. The date in the Firmware column is what was really released.
+- **Also sold as**: the same hardware under another name. oem.md says how sure each one is.
 
 ## Before you change anything
 
