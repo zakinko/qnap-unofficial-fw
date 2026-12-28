@@ -19,6 +19,8 @@ The CPU is not known yet for: TS-100.
 
 Which models take the same firmware file: [firmware.md](firmware.md).
 
+What differs between sibling models (ports, slots, display, size): [compare.md](compare.md).
+
 The same hardware under other names (Fujitsu, ELECOM, I-O DATA, Alexon, Cisco, Christie): [oem.md](oem.md).
 
 `models.tsv` holds everything in one table; the pages are made from it.

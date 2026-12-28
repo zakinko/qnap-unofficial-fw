@@ -19,6 +19,8 @@ CPU が未確認の機種: TS-100
 
 同じファームウェアを使う兄弟機: [firmware.md](firmware.md)
 
+兄弟機の違い (端子、スロット、表示、大きさなど): [compare.md](compare.md)
+
 ほかの会社の名前で売られた同じ機械 (富士通、エレコム、IODATA、アレクソン、Cisco、Christie): [oem.md](oem.md)
 
 全部を一つの表にしたものが `models.tsv` で、各ページはそこから作っています。
